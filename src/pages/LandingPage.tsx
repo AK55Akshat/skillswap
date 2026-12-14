@@ -7,7 +7,6 @@ import {
   Coins,
   Compass,
   GraduationCap,
-  Sparkles,
   UserCheck,
   Wallet,
 } from 'lucide-react';
@@ -19,6 +18,9 @@ import {
 } from '../domain/engine.ts';
 import { MAX_ACTIVE_BOOKINGS } from '../domain/seed.ts';
 import { formatSlotRange } from '../utils/format.ts';
+import { KakashiHeroArt } from '../components/naruto/KakashiHeroArt.tsx';
+import { SharinganMark } from '../components/naruto/SharinganMark.tsx';
+import { AnimatedNumber } from '../components/shared/AnimatedNumber.tsx';
 import { StatusBadge } from '../components/shared/StatusBadge.tsx';
 
 export function LandingPage() {
@@ -57,75 +59,117 @@ export function LandingPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome & Roll Number Banner */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-              <Sparkles className="h-3.5 w-3.5" />
-              Peer-to-Peer Student Time Banking
+      {/* Kakashi Cinematic Hero */}
+      <section className="relative overflow-hidden rounded-2xl border border-indigo-400/35 bg-gradient-to-br from-[#101827]/95 via-[#151C2B]/95 to-[#1E1B4B]/90 p-6 text-[#F8FAFC] shadow-[0_18px_45px_rgba(15,23,42,0.45)] sm:p-8">
+        <div className="grid items-center gap-6 md:grid-cols-12">
+          <div className="space-y-5 md:col-span-7">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-sky-200">
+                <SharinganMark size={15} spin="none" />
+                <span>Hidden Leaf Academy</span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-[#F97316]/15 px-3 py-1 text-xs text-amber-200">
+                <span className="font-medium text-amber-300/90">Roll No:</span>
+                <span
+                  data-testid="participant-roll-number"
+                  className="font-mono font-bold tracking-wide text-[#F8FAFC]"
+                >
+                  {PARTICIPANT_ROLL_NUMBER}
+                </span>
+              </div>
             </div>
-            <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
-              Welcome to SkillSwap, {activeMember.name.split(' ')[0]}
-            </h2>
-            <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
-              Learn practical skills from fellow students without spending money.
-              Every member starts with 10 time credits—teach sessions you know
-              to earn more credits, and spend them to book 1-on-1 help.
-            </p>
+
+            <div className="space-y-2.5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                WELCOME TO THE HIDDEN LEAF ACADEMY
+              </h2>
+              <p className="text-base font-medium text-sky-200/95 sm:text-lg">
+                Learn a skill. Share your knowledge. Grow together.
+              </p>
+              <p className="max-w-xl text-sm leading-relaxed text-slate-300">
+                Welcome back, <strong className="text-white">{activeMember.name}</strong>.
+                Every student starts with 10 Chakra Credits—book 1-on-1 training
+                sessions from peers or teach on Mentor Desk to earn more.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/marketplace"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#38BDF8] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(56,189,248,0.32)] transition-all duration-150 hover:brightness-110 active:scale-[0.98]"
+              >
+                <span>Explore Skills</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/mentor"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#F97316]/60 bg-[#F97316]/15 px-5 py-2.5 text-sm font-semibold text-amber-100 transition-all duration-150 hover:bg-[#F97316]/25 active:scale-[0.98]"
+              >
+                <span>Become a Mentor</span>
+              </Link>
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#101827]/80 px-3.5 py-2 text-xs font-semibold text-sky-200">
+                <Coins className="h-4 w-4 text-[#38BDF8]" />
+                <span>
+                  Balance: <AnimatedNumber value={activeBalance} /> cr
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="shrink-0 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-left md:text-right">
-            <span className="block text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
-              Participant Roll Number
-            </span>
-            <span
-              data-testid="participant-roll-number"
-              className="mt-0.5 block font-mono text-lg font-bold tracking-tight text-stone-900"
-            >
-              {PARTICIPANT_ROLL_NUMBER}
-            </span>
+          <div className="flex justify-center md:col-span-5 md:justify-end">
+            <KakashiHeroArt />
           </div>
         </div>
+      </section>
 
-        {/* Teach -> Earn Credits -> Learn */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-stone-200/80 bg-stone-50/70 p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-900">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">
+      {/* Teach -> Earn Credits -> Learn (Readable Light Card) */}
+      <section className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-5 text-slate-900 shadow-lg shadow-slate-950/20">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-900">
+            How SkillSwap Works
+          </h3>
+          <span className="text-xs text-slate-500">
+            Simple peer-to-peer time banking
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                 1
               </span>
               Teach a Skill
             </div>
-            <p className="text-xs leading-relaxed text-stone-600">
-              Publish a 30 or 60-minute session on Mentor Desk and open time
-              slots across the next 7 days.
+            <p className="text-xs leading-relaxed text-slate-600">
+              Publish a 30 or 60-minute session on Mentor Desk with open time
+              slots over the next 7 days.
             </p>
           </div>
 
-          <div className="rounded-xl border border-stone-200/80 bg-stone-50/70 p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-900">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                 2
               </span>
               Earn Time Credits
             </div>
-            <p className="text-xs leading-relaxed text-stone-600">
-              Mark completed sessions after their start time to receive 1–5
-              credits straight into your reconciled wallet.
+            <p className="text-xs leading-relaxed text-slate-600">
+              Mark sessions finished after they start to earn 1–5 Chakra
+              Credits straight into your wallet.
             </p>
           </div>
 
-          <div className="rounded-xl border border-stone-200/80 bg-stone-50/70 p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-900">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                 3
               </span>
               Learn from Peers
             </div>
-            <p className="text-xs leading-relaxed text-stone-600">
-              Browse the Marketplace, book an open slot, and rate completed
-              mentors to help other students choose.
+            <p className="text-xs leading-relaxed text-slate-600">
+              Browse the Mission Board, reserve an open slot in one click, and
+              rate your mentor afterward.
             </p>
           </div>
         </div>
@@ -133,135 +177,142 @@ export function LandingPage() {
 
       {/* Active Member & Quick Stats */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Active Member</span>
-            <UserCheck className="h-4 w-4 text-stone-400" />
+        <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Active Shinobi</span>
+            <UserCheck className="h-4 w-4 text-slate-400" />
           </div>
-          <p className="mt-2 truncate text-base font-semibold text-stone-900">
+          <p className="mt-2 truncate text-base font-semibold text-slate-900">
             {activeMember.name}
           </p>
-          <p className="mt-1 truncate text-xs text-stone-500">
+          <p className="mt-1 truncate text-xs text-slate-500">
             {activeMember.headline}
           </p>
         </div>
 
-        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Credit Balance</span>
-            <Coins className="h-4 w-4 text-emerald-600" />
+        <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Chakra Credits</span>
+            <Coins className="h-4 w-4 text-indigo-600" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-stone-900">
-            {activeBalance}{' '}
-            <span className="text-sm font-normal text-stone-500">credits</span>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+            <AnimatedNumber value={activeBalance} />{' '}
+            <span className="text-sm font-normal text-slate-500">credits</span>
           </p>
-          <p className="mt-1 text-xs text-emerald-700">
-            {activeWalletSummary.totalEarned} earned ·{' '}
+          <p className="mt-1 text-xs text-indigo-600">
+            +{activeWalletSummary.totalEarned} earned · -
             {activeWalletSummary.totalSpent} spent
           </p>
         </div>
 
-        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Active Bookings</span>
+        <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Training Bookings</span>
             <CalendarCheck2 className="h-4 w-4 text-sky-600" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-stone-900">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {upcomingBookings.length}{' '}
-            <span className="text-sm font-normal text-stone-500">
+            <span className="text-sm font-normal text-slate-500">
               / {MAX_ACTIVE_BOOKINGS} max
             </span>
           </p>
-          <p className="mt-1 text-xs text-stone-500">
-            Booked sessions awaiting completion
+          <p className="mt-1 text-xs text-slate-500">
+            Active booked sessions
           </p>
         </div>
 
-        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Open Marketplace Skills</span>
-            <BookOpen className="h-4 w-4 text-amber-600" />
+        <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Open Missions</span>
+            <BookOpen className="h-4 w-4 text-orange-500" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-stone-900">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {totalOpenOffers}{' '}
-            <span className="text-sm font-normal text-stone-500">
+            <span className="text-sm font-normal text-slate-500">
               of {state.offers.length}
             </span>
           </p>
-          <p className="mt-1 text-xs text-stone-500">
-            Offers with open 7-day slots
+          <p className="mt-1 text-xs text-slate-500">
+            Skills open in the next 7 days
           </p>
         </div>
       </section>
 
-      {/* Quick Navigation Cards */}
+      {/* Quick Actions */}
       <section>
-        <h3 className="mb-3 text-sm font-semibold text-stone-900">
-          Quick Navigation
+        <h3 className="mb-3 text-sm font-semibold text-slate-200">
+          Quick Actions
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             to="/marketplace"
-            className="group rounded-xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50/30"
+            className="group rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15 transition-all duration-150 hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_8px_24px_rgba(56,189,248,0.2)]"
           >
             <div className="flex items-center justify-between">
-              <Compass className="h-5 w-5 text-emerald-700" />
-              <ArrowRight className="h-4 w-4 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <Compass className="h-4.5 w-4.5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-600" />
             </div>
-            <p className="mt-3 text-sm font-semibold text-stone-900">
-              Browse Marketplace
+            <p className="mt-3 text-sm font-semibold text-slate-900">
+              Mission Board
             </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Search {state.offers.length} peer offers by category, level, or
-              cost.
+            <p className="mt-1 text-xs text-slate-600">
+              Search {state.offers.length} student skills and book a slot.
             </p>
           </Link>
 
           <Link
             to="/wallet"
-            className="group rounded-xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50/30"
+            className="group rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15 transition-all duration-150 hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_8px_24px_rgba(56,189,248,0.2)]"
           >
             <div className="flex items-center justify-between">
-              <Wallet className="h-5 w-5 text-emerald-700" />
-              <ArrowRight className="h-4 w-4 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <Wallet className="h-4.5 w-4.5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-600" />
             </div>
-            <p className="mt-3 text-sm font-semibold text-stone-900">
-              Credit Wallet
+            <p className="mt-3 text-sm font-semibold text-slate-900">
+              Chakra Credits
             </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Inspect your {activeBalance}-credit balance and full ledger.
+            <p className="mt-1 text-xs text-slate-600">
+              View your {activeBalance} credits and ledger history.
             </p>
           </Link>
 
           <Link
             to="/sessions"
-            className="group rounded-xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50/30"
+            className="group rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15 transition-all duration-150 hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_8px_24px_rgba(56,189,248,0.2)]"
           >
             <div className="flex items-center justify-between">
-              <CalendarCheck2 className="h-5 w-5 text-emerald-700" />
-              <ArrowRight className="h-4 w-4 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <CalendarCheck2 className="h-4.5 w-4.5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-600" />
             </div>
-            <p className="mt-3 text-sm font-semibold text-stone-900">
-              My Sessions
+            <p className="mt-3 text-sm font-semibold text-slate-900">
+              Training Sessions
             </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Manage upcoming bookings, cancellations, and mentor ratings.
+            <p className="mt-1 text-xs text-slate-600">
+              Manage upcoming bookings, cancellations, and ratings.
             </p>
           </Link>
 
           <Link
             to="/mentor"
-            className="group rounded-xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50/30"
+            className="group rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-md shadow-slate-950/15 transition-all duration-150 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-[0_8px_24px_rgba(249,115,22,0.18)]"
           >
             <div className="flex items-center justify-between">
-              <GraduationCap className="h-5 w-5 text-emerald-700" />
-              <ArrowRight className="h-4 w-4 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#F97316]">
+                <GraduationCap className="h-4.5 w-4.5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#F97316]" />
             </div>
-            <p className="mt-3 text-sm font-semibold text-stone-900">
-              Mentor Desk
+            <p className="mt-3 text-sm font-semibold text-slate-900">
+              Become a Sensei
             </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Publish a new skill offer or complete sessions to earn credits.
+            <p className="mt-1 text-xs text-slate-600">
+              Publish a new skill offer or complete classes to earn.
             </p>
           </Link>
         </div>
@@ -269,32 +320,31 @@ export function LandingPage() {
 
       {/* Two-Column Summaries */}
       <section className="grid gap-6 lg:grid-cols-2">
-        {/* Upcoming Sessions Summary */}
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-5 text-slate-900 shadow-lg shadow-slate-950/20">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-stone-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Your Upcoming Sessions
               </h3>
-              <p className="text-xs text-stone-500">
-                Active learner bookings for {activeMember.name}
+              <p className="text-xs text-slate-500">
+                Training sessions booked by {activeMember.name}
               </p>
             </div>
             <Link
               to="/sessions"
-              className="text-xs font-medium text-emerald-700 hover:text-emerald-800"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
             >
               View all →
             </Link>
           </div>
 
           {upcomingBookings.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/60 p-5 text-center">
-              <p className="text-sm font-medium text-stone-700">
-                No upcoming booked sessions
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center">
+              <p className="text-sm font-medium text-slate-700">
+                No upcoming sessions yet
               </p>
-              <p className="mt-1 text-xs text-stone-500">
-                Head to the Marketplace to book a session using your{' '}
+              <p className="mt-1 text-xs text-slate-500">
+                Explore the Marketplace to book a class with your{' '}
                 {activeBalance} credits.
               </p>
             </div>
@@ -303,28 +353,28 @@ export function LandingPage() {
               {upcomingBookings.slice(0, 3).map(({ booking, offer, slot, mentor }) => (
                 <li
                   key={booking.id}
-                  className="flex flex-col gap-2 rounded-xl border border-stone-200/80 bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-semibold text-stone-500">
+                      <span className="font-mono text-[11px] font-semibold text-slate-500">
                         {booking.id}
                       </span>
-                      <StatusBadge variant="sky">{booking.status}</StatusBadge>
+                      <StatusBadge variant="indigo">{booking.status}</StatusBadge>
                     </div>
-                    <p className="mt-1 truncate text-sm font-medium text-stone-900">
+                    <p className="mt-1 truncate text-sm font-medium text-slate-900">
                       {offer?.title}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-stone-600">
-                      <Clock className="h-3.5 w-3.5 text-stone-400" />
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600">
+                      <Clock className="h-3.5 w-3.5 text-slate-400" />
                       {slot ? formatSlotRange(slot.startTime, slot.endTime) : ''}
                     </p>
                   </div>
                   <div className="shrink-0 text-left sm:text-right">
-                    <span className="block text-xs font-medium text-stone-700">
-                      Mentor: {mentor?.name}
+                    <span className="block text-xs font-medium text-slate-700">
+                      Sensei: {mentor?.name}
                     </span>
-                    <span className="text-xs text-stone-500">
+                    <span className="text-xs text-slate-500">
                       {booking.creditAmount} credits paid
                     </span>
                   </div>
@@ -334,32 +384,31 @@ export function LandingPage() {
           )}
         </div>
 
-        {/* Available Skills Summary */}
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-5 text-slate-900 shadow-lg shadow-slate-950/20">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-stone-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Available Skills to Learn
               </h3>
-              <p className="text-xs text-stone-500">
-                Ready to book from other students right now
+              <p className="text-xs text-slate-500">
+                Open sessions taught by Academy peers
               </p>
             </div>
             <Link
               to="/marketplace"
-              className="text-xs font-medium text-emerald-700 hover:text-emerald-800"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
             >
-              Explore marketplace →
+              Browse all →
             </Link>
           </div>
 
           {availableOffers.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/60 p-5 text-center">
-              <p className="text-sm font-medium text-stone-700">
-                No external offers currently open
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center">
+              <p className="text-sm font-medium text-slate-700">
+                No external offers open right now
               </p>
-              <p className="mt-1 text-xs text-stone-500">
-                Switch demo members or create new offers on Mentor Desk.
+              <p className="mt-1 text-xs text-slate-500">
+                Switch demo members or publish a new offer on Mentor Desk.
               </p>
             </div>
           ) : (
@@ -367,22 +416,22 @@ export function LandingPage() {
               {availableOffers.map(({ offer, mentor, availability }) => (
                 <li
                   key={offer.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-stone-200/80 bg-stone-50/60 p-3.5"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-stone-900">
+                    <p className="truncate text-sm font-medium text-slate-900">
                       {offer.title}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-stone-600">
+                    <p className="mt-0.5 truncate text-xs text-slate-600">
                       {mentor?.name} · {offer.category} · {offer.difficulty} ·{' '}
                       {offer.durationMinutes}m
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className="block text-sm font-semibold text-emerald-700">
+                    <span className="block text-sm font-semibold text-indigo-600">
                       {offer.creditCost} cr
                     </span>
-                    <span className="text-[11px] text-stone-500">
+                    <span className="text-[11px] text-slate-500">
                       {availability.availableCount} slot
                       {availability.availableCount === 1 ? '' : 's'}
                     </span>

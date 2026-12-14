@@ -83,10 +83,12 @@ test('all five SkillSwap routes render cleanly via Vite SSR with expected conten
 
     const landingHtml = renderRoute('/');
     assert.match(landingHtml, /2601010054/);
+    assert.match(landingHtml, /WELCOME TO THE HIDDEN LEAF ACADEMY/);
     assert.match(landingHtml, /Aarav Mehta/);
     assert.match(landingHtml, /Teach a Skill/);
     assert.match(landingHtml, /Earn Time Credits/);
     assert.match(landingHtml, /Learn from Peers/);
+    assert.match(landingHtml, /Jiraiya Sensei/);
 
     const marketplaceHtml = renderRoute('/marketplace');
     assert.match(marketplaceHtml, /14.*skill offers/);
@@ -107,8 +109,14 @@ test('all five SkillSwap routes render cleanly via Vite SSR with expected conten
     assert.match(sessionsHtml, /Cancel Session/);
 
     const mentorHtml = renderRoute('/mentor');
-    assert.match(mentorHtml, /Create Skill Offer/);
-    assert.match(mentorHtml, /Bookings Received/);
+    assert.match(mentorHtml, /My Mentor Desk/);
+    assert.match(mentorHtml, /Total Sessions Taught/);
+    assert.match(mentorHtml, /Total Credits Earned/);
+    assert.match(mentorHtml, /Ready to become a Sensei\?/);
+    assert.match(mentorHtml, /\+ Teach a Skill/);
+    assert.match(mentorHtml, /My Teaching Sessions/);
+    assert.match(mentorHtml, /My Chakra Earnings/);
+    assert.match(mentorHtml, /My Skill Offers/);
     assert.match(mentorHtml, /BK-0903/);
     assert.match(mentorHtml, /Mark as Completed/);
   } finally {

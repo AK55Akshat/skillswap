@@ -1,1 +1,270 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    --leaf-navy: #101827;
+    --leaf-charcoal: #151c2b;
+    --chakra-indigo: #6366f1;
+    --chakra-blue: #38bdf8;
+    --leaf-orange: #f97316;
+    --leaf-white: #f8fafc;
+  }
+
+  html {
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #101827;
+    color: #f8fafc;
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes balancePulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes leafFloat {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(26px, 46vh, 0) rotate(145deg);
+    opacity: 0.65;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-16px, 95vh, 0) rotate(290deg);
+    opacity: 0;
+  }
+}
+
+@keyframes chakraRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(10px, -110px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes sharinganSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mascotIdle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes characterEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes wavePulse {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.34;
+    transform: scale(1.03);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-enter {
+  animation: backdropEnter 160ms ease-out both;
+}
+
+.animate-toast-enter {
+  animation: toastEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-balance-pulse {
+  animation: balancePulse 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-cloud-slow {
+  animation: cloudDrift 34s ease-in-out infinite;
+}
+
+.animate-cloud-reverse {
+  animation: cloudDrift 46s ease-in-out infinite reverse;
+}
+
+.animate-leaf-float {
+  animation: leafFloat var(--leaf-duration, 18s) linear var(--leaf-delay, 0s) infinite;
+}
+
+.animate-chakra-rise {
+  animation: chakraRise var(--chakra-duration, 8s) ease-in-out var(--chakra-delay, 0s) infinite;
+}
+
+.animate-sharingan-spin {
+  animation: sharinganSpin 10s linear infinite;
+}
+
+.animate-sharingan-fast {
+  animation: sharinganSpin 2.2s linear infinite;
+}
+
+.animate-mascot-idle {
+  animation: mascotIdle 3.4s ease-in-out infinite;
+}
+
+.animate-character-enter {
+  animation: characterEnter 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-wave-pulse {
+  animation: wavePulse 7s ease-in-out infinite;
+}
+
+[data-paused="true"] .animate-cloud-slow,
+[data-paused="true"] .animate-cloud-reverse,
+[data-paused="true"] .animate-leaf-float,
+[data-paused="true"] .animate-chakra-rise,
+[data-paused="true"] .animate-sharingan-spin,
+[data-paused="true"] .animate-sharingan-fast,
+[data-paused="true"] .animate-mascot-idle,
+[data-paused="true"] .animate-wave-pulse {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-modal-enter,
+  .animate-backdrop-enter,
+  .animate-toast-enter,
+  .animate-balance-pulse,
+  .animate-cloud-slow,
+  .animate-cloud-reverse,
+  .animate-leaf-float,
+  .animate-chakra-rise,
+  .animate-sharingan-spin,
+  .animate-sharingan-fast,
+  .animate-mascot-idle,
+  .animate-character-enter,
+  .animate-wave-pulse {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

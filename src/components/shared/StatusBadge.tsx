@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 type BadgeVariant =
   | 'neutral'
+  | 'indigo'
   | 'emerald'
   | 'sky'
   | 'amber'
@@ -9,12 +10,13 @@ type BadgeVariant =
   | 'stone';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: 'bg-stone-100 text-stone-700 border-stone-200',
-  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  sky: 'bg-sky-50 text-sky-800 border-sky-200',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200',
-  rose: 'bg-rose-50 text-rose-800 border-rose-200',
-  stone: 'bg-stone-200/80 text-stone-700 border-stone-300',
+  neutral: 'bg-slate-100 text-slate-700 border-slate-200/80',
+  indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+  sky: 'bg-sky-50 text-sky-700 border-sky-200/80',
+  amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
+  rose: 'bg-rose-50 text-rose-700 border-rose-200/80',
+  stone: 'bg-slate-100 text-slate-600 border-slate-200/80',
 };
 
 export function StatusBadge({

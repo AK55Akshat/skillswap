@@ -19,19 +19,20 @@ export function ToastBanner() {
 
   return (
     <div
+      key={notice.id}
       role="status"
       aria-live="polite"
-      className={`mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-xs ${
+      className={`animate-toast-enter mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-md ${
         isSuccess
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-          : 'border-rose-200 bg-rose-50 text-rose-900'
+          ? 'border-sky-400/40 bg-[#151C2B]/95 text-[#F8FAFC]'
+          : 'border-rose-400/50 bg-rose-950/95 text-rose-50'
       }`}
     >
       <div className="flex items-start gap-2.5">
         {isSuccess ? (
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
         ) : (
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
         )}
         <span className="leading-snug font-medium">{notice.message}</span>
       </div>

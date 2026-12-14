@@ -762,3 +762,107 @@ export function switchMember(
     data: member,
   };
 }
+
+export interface MentorOfferBreakdown {
+  offerId: string;
+  offerTitle: string;
+  creditsEarned: number;
+  sessionsCompleted: number;
+}
+
+export interface MentorDashboardStats {
+  totalSessionsTaught: number;
+  totalCreditsEarned: number;
+  paidOutSessionsCount: number;
+  averageCreditsPerSession: number;
+  upcomingSessionsCount: number;
+  readyToCompleteCount: number;
+  expectedUpcomingCredits: number;
+  activeSkillOffersCount: number;
+  totalPublishedOffersCount: number;
+  earningsHistory: Transaction[];
+  offerEarningsBreakdown: MentorOfferBreakdown[];
+}
+
+export function getMentorDashboardStats(
+  state: AppState,
+  mentorId: string,
+  now = Date.now()
+): MentorDashboardStats {
+  const slotsById = new Map(state.slots.map((s) => [s.id, s]));
+  const offersById = new Map(state.offers.map((o) => [o.id, o]));
+
+  const mentorBookings = state.bookings.filter((b) => b.mentorId === mentorId);
+  const totalSessionsTaught = mentorBookings.filter(
+    (b) => b.status === 'Completed'
+  ).length;
+
+  let upcomingSessionsCount = 0;
+  let readyToCompleteCount = 0;
+  let expectedUpcomingCredits = 0;
+
+  for (const booking of mentorBookings) {
+    if (booking.status !== 'Booked') continue;
+    expectedUpcomingCredits += booking.creditAmount;
+    const slot = slotsById.get(booking.slotId);
+    if (slot && slot.startTime > now) {
+      upcomingSessionsCount += 1;
+    } else {
+      readyToCompleteCount += 1;
+    }
+  }
+
+  const earningsHistory = state.transactions
+    .filter((tx) => tx.memberId === mentorId && tx.type === 'mentor_earning')
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+  const totalCreditsEarned = earningsHistory.reduce(
+    (sum, tx) => sum + tx.amount,
+    0
+  );
+  const paidOutSessionsCount = earningsHistory.length;
+  const averageCreditsPerSession =
+    paidOutSessionsCount > 0
+      ? Number((totalCreditsEarned / paidOutSessionsCount).toFixed(1))
+      : 0;
+
+  const myOffers = state.offers.filter((offer) => offer.mentorId === mentorId);
+  const activeSkillOffersCount = myOffers.filter(
+    (offer) => getOfferAvailability(state, offer.id, now).availableCount > 0
+  ).length;
+
+  const breakdownMap = new Map<string, MentorOfferBreakdown>();
+  for (const tx of earningsHistory) {
+    const offerId = tx.relatedOfferId ?? 'unknown';
+    const existing = breakdownMap.get(offerId);
+    if (existing) {
+      existing.creditsEarned += tx.amount;
+      existing.sessionsCompleted += 1;
+    } else {
+      breakdownMap.set(offerId, {
+        offerId,
+        offerTitle: offersById.get(offerId)?.title ?? 'Skill Session',
+        creditsEarned: tx.amount,
+        sessionsCompleted: 1,
+      });
+    }
+  }
+
+  const offerEarningsBreakdown = Array.from(breakdownMap.values()).sort(
+    (a, b) => b.creditsEarned - a.creditsEarned
+  );
+
+  return {
+    totalSessionsTaught,
+    totalCreditsEarned,
+    paidOutSessionsCount,
+    averageCreditsPerSession,
+    upcomingSessionsCount,
+    readyToCompleteCount,
+    expectedUpcomingCredits,
+    activeSkillOffersCount,
+    totalPublishedOffersCount: myOffers.length,
+    earningsHistory,
+    offerEarningsBreakdown,
+  };
+}

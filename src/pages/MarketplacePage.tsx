@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { Compass, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import {
   getOfferAvailability,
@@ -97,7 +97,6 @@ export function MarketplacePage() {
       if (sortBy === 'availability-desc') {
         return b.availableCount - a.availableCount;
       }
-      // rating-desc: higher rating first, then count, then availability
       if (b.offer.ratingAverage !== a.offer.ratingAverage) {
         return b.offer.ratingAverage - a.offer.ratingAverage;
       }
@@ -119,18 +118,41 @@ export function MarketplacePage() {
 
   return (
     <div className="space-y-6">
+      {/* Mission Board Header */}
+      <section className="rounded-2xl border border-indigo-400/30 bg-[#151C2B]/90 px-5 py-4 text-[#F8FAFC] shadow-lg shadow-slate-950/20">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-[#38BDF8] ring-1 ring-sky-400/30">
+              <Compass className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-[#F8FAFC]">
+                Mission Board · Skill Marketplace
+              </h2>
+              <p className="text-xs text-slate-300">
+                Choose a peer-led skill mission and reserve an available time
+                slot
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full border border-slate-700 bg-[#101827] px-3 py-1 text-xs font-medium text-sky-200">
+            {state.offers.length} total missions
+          </span>
+        </div>
+      </section>
+
       {/* Search, Filters & Sort Controls */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs sm:p-5">
+      <section className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/95 p-4 text-slate-900 shadow-lg shadow-slate-950/15 sm:p-5">
         <div className="grid gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by skill title or mentor name..."
+              placeholder="Search skills or mentors..."
               aria-label="Search skill offers"
-              className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-9 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
@@ -141,7 +163,7 @@ export function MarketplacePage() {
                 setSelectedCategory(e.target.value as 'All' | SkillCategory)
               }
               aria-label="Filter by category"
-              className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 transition-colors focus:border-indigo-500 focus:outline-none"
             >
               <option value="All">All Categories</option>
               {VALID_CATEGORIES.map((category) => (
@@ -161,7 +183,7 @@ export function MarketplacePage() {
                 )
               }
               aria-label="Filter by difficulty"
-              className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 transition-colors focus:border-indigo-500 focus:outline-none"
             >
               <option value="All">All Levels</option>
               {VALID_DIFFICULTIES.map((difficulty) => (
@@ -174,34 +196,35 @@ export function MarketplacePage() {
 
           <div className="md:col-span-3">
             <div className="relative flex items-center">
-              <SlidersHorizontal className="pointer-events-none absolute left-3 h-4 w-4 text-stone-400" />
+              <SlidersHorizontal className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Sort offers"
-                className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-9 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-9 text-sm text-slate-800 transition-colors focus:border-indigo-500 focus:outline-none"
               >
                 <option value="rating-desc">Sort: Highest Rating</option>
-                <option value="cost-asc">Sort: Credit Cost (Low → High)</option>
-                <option value="cost-desc">Sort: Credit Cost (High → Low)</option>
+                <option value="cost-asc">Sort: Lowest Credits</option>
+                <option value="cost-desc">Sort: Highest Credits</option>
                 <option value="availability-desc">
-                  Sort: Most Slots Available
+                  Sort: Most Open Slots
                 </option>
               </select>
             </div>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3 text-xs text-stone-500">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 text-xs text-slate-500">
           <span>
-            Showing <strong className="text-stone-800">{filteredOffers.length}</strong>{' '}
+            Showing{' '}
+            <strong className="text-slate-800">{filteredOffers.length}</strong>{' '}
             of {state.offers.length} skill offers
           </span>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-all duration-150 hover:bg-slate-100 active:scale-[0.98]"
             >
               <RotateCcw className="h-3 w-3" />
               Clear filters
@@ -215,12 +238,12 @@ export function MarketplacePage() {
         <EmptyState
           icon={Search}
           title="No matching skill offers"
-          description="Try clearing your search or widening your category and difficulty filters."
+          description="Try clearing your search or broadening your category and level filters."
           action={
             <button
               type="button"
               onClick={clearFilters}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-all duration-150 hover:bg-indigo-700 active:scale-[0.98]"
             >
               Clear Filters
             </button>

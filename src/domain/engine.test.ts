@@ -6,6 +6,7 @@ import {
   completeBooking,
   createOffer,
   getMemberBalance,
+  getMentorDashboardStats,
   getOfferAvailability,
   rateBooking,
   reconcileMemberWallet,
@@ -463,6 +464,62 @@ test('end-to-end workflow: create offer, book, cancel & rebook reopened slot, co
   for (const member of state.members) {
     assert.equal(reconcileMemberWallet(state, member.id).isReconciled, true);
   }
+});
+
+test('getMentorDashboardStats accurately derives stats and ledger earnings without counting cancelled or uncompleted sessions', () => {
+  const now = Date.UTC(2026, 11, 14, 9, 0, 0);
+  let state = createDemoSeedState(now);
+
+  // Aarav initial stats: BK-0908 completed (+5 cr), BK-0903 booked at -75m (awaiting completion)
+  const aaravInitial = getMentorDashboardStats(state, 'mem-aarav', now);
+  assert.equal(aaravInitial.totalSessionsTaught, 1);
+  assert.equal(aaravInitial.totalCreditsEarned, 5);
+  assert.equal(aaravInitial.paidOutSessionsCount, 1);
+  assert.equal(aaravInitial.upcomingSessionsCount, 0);
+  assert.equal(aaravInitial.readyToCompleteCount, 1);
+  assert.equal(aaravInitial.expectedUpcomingCredits, 4);
+  assert.equal(aaravInitial.activeSkillOffersCount, 3);
+  assert.equal(aaravInitial.totalPublishedOffersCount, 3);
+
+  // Complete BK-0903 (+4 cr) -> taught=2, earned=9, avg=4.5
+  const completed = completeBooking(state, {
+    bookingId: 'BK-0903',
+    actorMemberId: 'mem-aarav',
+    now,
+  });
+  assert.equal(completed.ok, true);
+  state = completed.state;
+
+  const aaravAfterComplete = getMentorDashboardStats(state, 'mem-aarav', now);
+  assert.equal(aaravAfterComplete.totalSessionsTaught, 2);
+  assert.equal(aaravAfterComplete.totalCreditsEarned, 9);
+  assert.equal(aaravAfterComplete.paidOutSessionsCount, 2);
+  assert.equal(aaravAfterComplete.averageCreditsPerSession, 4.5);
+  assert.equal(aaravAfterComplete.expectedUpcomingCredits, 0);
+  assert.equal(aaravAfterComplete.offerEarningsBreakdown.length, 2);
+
+  // Liam initial stats: off-06 & off-07 open (2 active), off-08 fully booked (0 open)
+  // BK-0904 at -90m (ready to complete), BK-0905 at +26h (future upcoming)
+  const liamStats = getMentorDashboardStats(state, 'mem-liam', now);
+  assert.equal(liamStats.totalSessionsTaught, 0);
+  assert.equal(liamStats.totalCreditsEarned, 0);
+  assert.equal(liamStats.upcomingSessionsCount, 1);
+  assert.equal(liamStats.readyToCompleteCount, 1);
+  assert.equal(liamStats.activeSkillOffersCount, 2);
+  assert.equal(liamStats.totalPublishedOffersCount, 3);
+
+  // If Aarav cancels BK-0905, Liam's upcoming count drops to 0, off-08 reopens (3 active), and earned stays 0
+  const cancelled = cancelBooking(state, {
+    bookingId: 'BK-0905',
+    actorMemberId: 'mem-aarav',
+    now,
+  });
+  assert.equal(cancelled.ok, true);
+  const liamAfterCancel = getMentorDashboardStats(cancelled.state, 'mem-liam', now);
+  assert.equal(liamAfterCancel.totalSessionsTaught, 0);
+  assert.equal(liamAfterCancel.totalCreditsEarned, 0);
+  assert.equal(liamAfterCancel.upcomingSessionsCount, 0);
+  assert.equal(liamAfterCancel.activeSkillOffersCount, 3);
 });
 
 test('persistence saves mutations across reloads and only resets when resetDemoAppState is called', () => {
