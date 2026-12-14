@@ -1,8 +1,10 @@
+import { useId } from 'react';
 import { ChevronsUpDown } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { getMemberBalance } from '../../domain/engine.ts';
 
 export function MemberSwitcher({ onSwitched }: { onSwitched?: () => void }) {
+  const selectId = useId();
   const { state, activeMember, activeBalance, switchMember } = useApp();
 
   return (
@@ -24,14 +26,14 @@ export function MemberSwitcher({ onSwitched }: { onSwitched?: () => void }) {
       </div>
 
       <label
-        htmlFor="demo-member-select"
+        htmlFor={selectId}
         className="mb-1 block text-[11px] font-medium tracking-wide text-stone-500 uppercase"
       >
         Switch Demo Member
       </label>
       <div className="relative">
         <select
-          id="demo-member-select"
+          id={selectId}
           value={activeMember.id}
           onChange={(event) => {
             switchMember(event.target.value);

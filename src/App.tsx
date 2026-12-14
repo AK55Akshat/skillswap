@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
@@ -10,7 +10,7 @@ import { WalletPage } from './pages/WalletPage.tsx';
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
+      <HashRouter>
         <AppShell>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -21,7 +21,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AppShell>
-      </BrowserRouter>
+      </HashRouter>
     </AppProvider>
   );
 }

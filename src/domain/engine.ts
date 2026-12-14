@@ -123,6 +123,20 @@ function intervalsOverlap(
   return aStart < bEnd && bStart < aEnd;
 }
 
+function nextUniqueId(
+  prefix: string,
+  seqStart: number,
+  existingIds: Set<string>
+): { id: string; nextSeq: number } {
+  let seq = seqStart;
+  while (existingIds.has(`${prefix}-${seq}`)) {
+    seq += 1;
+  }
+  const id = `${prefix}-${seq}`;
+  existingIds.add(id);
+  return { id, nextSeq: seq + 1 };
+}
+
 export function validateBookingEligibility(
   state: AppState,
   params: {
@@ -216,8 +230,12 @@ export function bookSession(
   }
 
   const { offer, slot } = validation;
-  const bookingId = `BK-${state.nextSequence}`;
-  const txId = `TX-${state.nextSequence + 1}`;
+  const bookingIds = new Set(state.bookings.map((b) => b.id));
+  const txIds = new Set(state.transactions.map((t) => t.id));
+  const allocBooking = nextUniqueId('BK', state.nextSequence, bookingIds);
+  const allocTx = nextUniqueId('TX', allocBooking.nextSeq, txIds);
+  const bookingId = allocBooking.id;
+  const txId = allocTx.id;
 
   const booking: Booking = {
     id: bookingId,
@@ -253,7 +271,7 @@ export function bookSession(
     ),
     bookings: [...state.bookings, booking],
     transactions: [...state.transactions, debitTx],
-    nextSequence: state.nextSequence + 2,
+    nextSequence: allocTx.nextSeq,
   };
 
   return {
@@ -364,7 +382,9 @@ export function cancelBooking(
     refundAmount,
   };
 
-  const txId = `TX-${state.nextSequence}`;
+  const txIds = new Set(state.transactions.map((t) => t.id));
+  const allocTx = nextUniqueId('TX', state.nextSequence, txIds);
+  const txId = allocTx.id;
   const refundTx: Transaction = {
     id: txId,
     memberId: booking.learnerId,
@@ -387,7 +407,7 @@ export function cancelBooking(
       b.id === booking.id ? updatedBooking : b
     ),
     transactions: [...state.transactions, refundTx],
-    nextSequence: state.nextSequence + 1,
+    nextSequence: allocTx.nextSeq,
   };
 
   return {
@@ -443,7 +463,9 @@ export function completeBooking(
     completedAt: now,
   };
 
-  const txId = `TX-${state.nextSequence}`;
+  const txIds = new Set(state.transactions.map((t) => t.id));
+  const allocTx = nextUniqueId('TX', state.nextSequence, txIds);
+  const txId = allocTx.id;
   const earningTx: Transaction = {
     id: txId,
     memberId: booking.mentorId,
@@ -461,7 +483,7 @@ export function completeBooking(
       b.id === booking.id ? updatedBooking : b
     ),
     transactions: [...state.transactions, earningTx],
-    nextSequence: state.nextSequence + 1,
+    nextSequence: allocTx.nextSeq,
   };
 
   return {
@@ -668,9 +690,11 @@ export function createOffer(
     }
   }
 
-  let seq = state.nextSequence;
-  const offerId = `off-${seq}`;
-  seq += 1;
+  const offerIds = new Set(state.offers.map((o) => o.id));
+  const slotIds = new Set(state.slots.map((s) => s.id));
+  const allocOffer = nextUniqueId('off', state.nextSequence, offerIds);
+  let seq = allocOffer.nextSeq;
+  const offerId = allocOffer.id;
 
   const newOffer: SkillOffer = {
     id: offerId,
@@ -687,10 +711,10 @@ export function createOffer(
   };
 
   const newSlots: TimeSlot[] = sortedStarts.map((startTime) => {
-    const slotId = `slt-${seq}`;
-    seq += 1;
+    const allocSlot = nextUniqueId('slt', seq, slotIds);
+    seq = allocSlot.nextSeq;
     return {
-      id: slotId,
+      id: allocSlot.id,
       offerId,
       startTime,
       endTime: startTime + durationMs,

@@ -619,6 +619,6 @@ export function createDemoSeedState(now = Date.now()): AppState {
     slots,
     bookings,
     transactions: [...initialGrants, ...bookingTransactions],
-    nextSequence: 1000,
+    nextSequence: 2000,
   };
 }

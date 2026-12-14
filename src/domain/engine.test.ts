@@ -360,6 +360,111 @@ test('createOffer validates fields and slots, and switchMember updates active me
   assert.equal(switched.state.activeMemberId, 'mem-priya');
 });
 
+test('end-to-end workflow: create offer, book, cancel & rebook reopened slot, complete after start, rate, and reconcile all wallets', () => {
+  const now = Date.UTC(2026, 11, 14, 9, 0, 0);
+  let state = createDemoSeedState(now);
+
+  // 1. Maya creates a new 30-min, 2-credit offer with 1 slot 4 hours ahead
+  const slotTime = now + 4 * HOUR_MS;
+  const offerRes = createOffer(
+    state,
+    {
+      mentorId: 'mem-maya',
+      title: 'Docker Compose Workshop',
+      description: 'Multi-container local development setups for student teams.',
+      category: 'Programming',
+      difficulty: 'Intermediate',
+      durationMinutes: 30,
+      creditCost: 2,
+      slotStartTimes: [slotTime],
+    },
+    now
+  );
+  assert.equal(offerRes.ok, true);
+  state = offerRes.state;
+  const createdOffer = offerRes.data!;
+  const createdSlot = state.slots.find((s) => s.offerId === createdOffer.id)!;
+
+  // 2. Dev books Maya's new slot
+  const devBook = bookSession(state, {
+    learnerId: 'mem-dev',
+    offerId: createdOffer.id,
+    slotId: createdSlot.id,
+    now,
+  });
+  assert.equal(devBook.ok, true);
+  state = devBook.state;
+  const devBooking = devBook.data!;
+  assert.equal(getMemberBalance(state, 'mem-dev'), 8);
+  assert.equal(getOfferAvailability(state, createdOffer.id, now).isFullyBooked, true);
+
+  // 3. Dev cancels >= 2h before start -> 100% refund & slot reopens; cancelling twice fails
+  const cancelRes = cancelBooking(state, {
+    bookingId: devBooking.id,
+    actorMemberId: 'mem-dev',
+    now,
+  });
+  assert.equal(cancelRes.ok, true);
+  assert.equal(cancelRes.data?.refundAmount, 2);
+  state = cancelRes.state;
+  assert.equal(getMemberBalance(state, 'mem-dev'), 10);
+  assert.equal(getOfferAvailability(state, createdOffer.id, now).isFullyBooked, false);
+
+  const doubleCancel = cancelBooking(state, {
+    bookingId: devBooking.id,
+    actorMemberId: 'mem-dev',
+    now,
+  });
+  assert.equal(doubleCancel.ok, false);
+
+  // 4. Aarav books the reopened slot
+  const aaravBook = bookSession(state, {
+    learnerId: 'mem-aarav',
+    offerId: createdOffer.id,
+    slotId: createdSlot.id,
+    now,
+  });
+  assert.equal(aaravBook.ok, true);
+  state = aaravBook.state;
+  const aaravBooking = aaravBook.data!;
+
+  // 5. Maya cannot complete before start, succeeds right at/after start
+  const earlyComplete = completeBooking(state, {
+    bookingId: aaravBooking.id,
+    actorMemberId: 'mem-maya',
+    now: slotTime - MINUTE_MS,
+  });
+  assert.equal(earlyComplete.ok, false);
+
+  const mayaBefore = getMemberBalance(state, 'mem-maya');
+  const validComplete = completeBooking(state, {
+    bookingId: aaravBooking.id,
+    actorMemberId: 'mem-maya',
+    now: slotTime + MINUTE_MS,
+  });
+  assert.equal(validComplete.ok, true);
+  state = validComplete.state;
+  assert.equal(getMemberBalance(state, 'mem-maya'), mayaBefore + 2);
+
+  // 6. Aarav rates 5/5 once; second rating rejected
+  const rateRes = rateBooking(state, {
+    bookingId: aaravBooking.id,
+    actorMemberId: 'mem-aarav',
+    rating: 5,
+    now: slotTime + 40 * MINUTE_MS,
+  });
+  assert.equal(rateRes.ok, true);
+  state = rateRes.state;
+  const updatedOffer = state.offers.find((o) => o.id === createdOffer.id)!;
+  assert.equal(updatedOffer.ratingAverage, 5);
+  assert.equal(updatedOffer.ratingCount, 1);
+
+  // 7. All 5 member wallets remain strictly reconciled
+  for (const member of state.members) {
+    assert.equal(reconcileMemberWallet(state, member.id).isReconciled, true);
+  }
+});
+
 test('persistence saves mutations across reloads and only resets when resetDemoAppState is called', () => {
   const store = new Map<string, string>();
   const originalWindow = (globalThis as { window?: unknown }).window;

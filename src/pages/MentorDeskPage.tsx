@@ -51,7 +51,7 @@ export function MentorDeskPage() {
   const [category, setCategory] = useState<SkillCategory>('Programming');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('Beginner');
   const [durationMinutes, setDurationMinutes] = useState<SessionDuration>(30);
-  const [creditCost, setCreditCost] = useState<number>(2);
+  const [creditCostInput, setCreditCostInput] = useState<string>('2');
   const [slotInput, setSlotInput] = useState(() =>
     toDateTimeLocalValue(Date.now() + 4 * HOUR_MS)
   );
@@ -139,13 +139,15 @@ export function MentorDeskPage() {
 
   const handleSubmitOffer = (event: FormEvent) => {
     event.preventDefault();
+    const parsedCost =
+      creditCostInput.trim() === '' ? NaN : Number(creditCostInput);
     const result = createOffer({
       title,
       description,
       category,
       difficulty,
       durationMinutes,
-      creditCost,
+      creditCost: parsedCost,
       slotStartTimes: slotTimestamps,
     });
 
@@ -160,7 +162,7 @@ export function MentorDeskPage() {
     setCategory('Programming');
     setDifficulty('Beginner');
     setDurationMinutes(30);
-    setCreditCost(2);
+    setCreditCostInput('2');
     setSlotTimestamps([]);
     setSlotInput(toDateTimeLocalValue(Date.now() + 4 * HOUR_MS));
   };
@@ -299,8 +301,8 @@ export function MentorDeskPage() {
                 min={1}
                 max={5}
                 step={1}
-                value={creditCost}
-                onChange={(e) => setCreditCost(Number(e.target.value))}
+                value={creditCostInput}
+                onChange={(e) => setCreditCostInput(e.target.value)}
                 className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
               />
             </div>
